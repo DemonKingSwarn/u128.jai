@@ -1,6 +1,6 @@
 karatsuba :: (x: u64, y: u64) -> u128 {
 	if (x < 10 || y < 10) {
-		return  make_u128(x) * make_u128(y);
+		return  mul_u64(x, y);
 	}
 
 	bits := 0;
@@ -33,5 +33,5 @@ main :: () {
 	print("%\n", k);
 }
 
-#import,file "u128.jai";
+#import,file "module.jai";
 #import "Basic";
