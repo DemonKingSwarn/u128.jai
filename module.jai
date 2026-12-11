@@ -69,6 +69,29 @@ operator * :: (a: u128, b: u128) -> u128 {
     return r;
 }
 
+operator + :: (a: u128, b: u64) -> u128 #symmetric { return a + make_u128(b); }
+operator * :: (a: u128, b: u64) -> u128 #symmetric { return a * make_u128(b); }
+
+divmod :: (a: u128, b: u128) -> quotient: u128, remainder: u128 {
+    assert(b != make_u128(0), "u128 division by zero");
+    if a < b return .{}, a;
+    if a.hi == 0 && b.hi == 0  return make_u128(a.lo / b.lo), make_u128(a.lo % b.lo);
+
+    q, r: u128;
+    i: s64 = 127;
+    while i >= 0 {
+        r = r << 1;
+        r.lo |= (a >> cast(u64) i).lo & 1;
+        q = q << 1;
+        if r >= b { r = r - b; q.lo |= 1; }
+        i -= 1;
+    }
+    return q, r;
+}
+
+operator / :: (a: u128, b: u128) -> u128 { q, _ := divmod(a, b); return q; }
+operator % :: (a: u128, b: u128) -> u128 { _, r := divmod(a, b); return r; }
+
 operator << :: (a: u128, n: u64) -> u128 {
     if n == 0 return a;
     if n >= 128 return .{};
@@ -82,3 +105,12 @@ operator >> :: (a: u128, n: u64) -> u128 {
     if n >= 64 return make_u128(a.hi >> (n - 64), 0);
     return make_u128((a.lo >> n) | (a.hi << (64 - n)), a.hi >> n);
 }
+
+to_string :: (x: u128) -> string {
+    if x.hi == 0 return sprint("%", x.lo);
+    TEN19 : u64 : 10_000_000_000_000_000_000;
+    q, r := divmod(x, make_u128(TEN19));
+    return sprint("%1%2", to_string(q), formatInt(r.lo, minimum_digits = 19));
+}
+
+#import "Basic";

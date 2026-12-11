@@ -30,7 +30,7 @@ max :: (x: u64, y: u64) -> u64 {
 
 main :: () {
 	k := karatsuba(0xffffffffffffffff, 0xffffffffffffffff);
-	print("%\n", k);
+	print("%\n", to_string(k));
 }
 
 #import,file "module.jai";
